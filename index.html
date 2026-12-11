@@ -782,7 +782,7 @@ $('#cSave').onclick=async()=>{const r=recs.find(x=>x.id===calcId);if(!r)return;c
 
 /* ===== 가져오기 ===== */
 let impRows=null,impBook=null;
-function loadXLSX(){return new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s)})}
+function loadXLSX(){return new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src='vendor/xlsx.full.min.js';s.integrity='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';s.onload=()=>res(window.XLSX);s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s)})}
 function parseCSV(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
 $('#impFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;$('#impPrev').hidden=true;impRows=null;impBook=null;
   try{if(/\.csv$/i.test(file.name)){let t=await file.text();if(t.includes('\ufffd')){const buf=await file.arrayBuffer();try{t=new TextDecoder('euc-kr').decode(buf)}catch(_){}}impRows=parseCSV(t.replace(/^﻿/,''));$('#impSheet').innerHTML='<option>CSV</option>';$('#impSheet').disabled=true;prepImport()}
